@@ -44,6 +44,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.composed
+import androidx.compose.foundation.layout.Column
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -134,18 +135,6 @@ fun CustomTextField(
 }
 
 @Composable
-fun ScreenSetup(modifier: Modifier = Modifier, viewModel: MainViewModel) {
-    val allProducts by viewModel.allProducts.observeAsState(listOf())
-    val searchResults by viewModel.allProducts.observeAsState(listOf())
-    MainScrenn(
-        modifier = modifier,
-        allProducts = allProducts,
-        searchResults = searchResults,
-        viewModel = viewModel
-    )
-}
-
-@Composable
 fun MainScrenn(
     modifier: Modifier = Modifier,
     allProducts: List<Product>,
@@ -164,85 +153,98 @@ fun MainScrenn(
             text: String -> productQuantity = text
     }
 
-    CustomTextField(
-        title = "Product Name",
-        textState = productName,
-        onTextChange = onProductTextChange,
-        keyboardType = KeyboardType.Text
-    )
+    Column() {
+        CustomTextField(
+            title = "Product Name",
+            textState = productName,
+            onTextChange = onProductTextChange,
+            keyboardType = KeyboardType.Text
+        )
 
-    CustomTextField(
-        title = "Quantity",
-        textState = productQuantity,
-        onTextChange = onQuantityTextChange,
-        keyboardType = KeyboardType.Number
-    )
+        CustomTextField(
+            title = "Quantity",
+            textState = productQuantity,
+            onTextChange = onQuantityTextChange,
+            keyboardType = KeyboardType.Number
+        )
 
-    Row(
-        horizontalArrangement = Arrangement.SpaceEvenly,
-        modifier = Modifier
+        Row(
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(10.dp)
+        ){
+            Button(onClick = {
+                if (productQuantity.isNotEmpty()) {
+                    viewModel.insertProduct(
+                        Product(
+                            productName,
+                            productQuantity.toInt()
+                        )
+                    )
+                    searching = false
+                }
+            }) {
+                Text("Add")
+            }
+
+            Button(onClick = {
+                searching = true
+                viewModel.findProduct(productName)
+            }) {
+                Text("Search")
+            }
+
+            Button(onClick = {
+                searching = false
+                viewModel.deleteProduct(productName)
+            }) {
+                Text("Delete")
+            }
+
+            Button(onClick = {
+                if (searching) {
+                    searching = false
+                    productName = ""
+                    productQuantity = ""
+                    viewModel.clearSearch()
+                }
+                else {
+                    viewModel.deleteAllProducts()
+                }
+            }) {
+                Text("Clear")
+            }
+        }
+
+        LazyColumn(Modifier
             .fillMaxWidth()
             .padding(10.dp)
-    ){
-        Button(onClick = {
-            if (productQuantity.isNotEmpty()) {
-                viewModel.insertProduct(
-                    Product(
-                        productName,
-                        productQuantity.toInt()
-                    )
-                )
-                searching = false
+        ) {
+            val list = if (searching) searchResults else allProducts
+
+            item {
+                TitleRow("ID", "Product", "Quantity")
             }
-        }) {
-            Text("Add")
-        }
 
-        Button(onClick = {
-            searching = true
-            viewModel.findProduct(productName)
-        }) {
-            Text("Search")
-        }
+            items(list) { product ->
+                ProductRow(id = product.id, name = product.productName,
+                    quantity = product.quantity
+                )
 
-        Button(onClick = {
-            searching = false
-            viewModel.deleteProduct(productName)
-        }) {
-            Text("Delete")
-        }
-
-        Button(onClick = {
-            searching = false
-            productName = ""
-            productQuantity = ""
-        }) {
-            Text("Clear")
-        }
-    }
-    LazyColumn(Modifier
-        .fillMaxWidth()
-        .padding(10.dp)
-    ) {
-        val list = if (searching) searchResults else allProducts
-
-        item {
-            TitleRow("ID", "Product", "Quantity")
-        }
-
-        items(list) { product ->
-            ProductRow(id = product.id, name = product.productName,
-                quantity = product.quantity
-            )
-
+            }
         }
     }
 }
 
-@Preview(showBackground = true)
 @Composable
-fun GreetingPreview() {
-    RoomDemoTheme {
-
-    }
+fun ScreenSetup(modifier: Modifier = Modifier, viewModel: MainViewModel) {
+    val allProducts by viewModel.allProducts.observeAsState(listOf())
+    val searchResults by viewModel.searchResults.observeAsState(listOf())
+    MainScrenn(
+        modifier = modifier,
+        allProducts = allProducts,
+        searchResults = searchResults,
+        viewModel = viewModel
+    )
 }

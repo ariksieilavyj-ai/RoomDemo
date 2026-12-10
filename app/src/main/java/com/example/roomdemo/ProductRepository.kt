@@ -32,9 +32,11 @@ class ProductRepository(private val productDao: ProductDao) {
             }
         }
     }
+
     fun deleteAllProducts() {
-        coroutineScope.launch(Dispatchers.IO) {
+        coroutineScope.launch(Dispatchers.IO){
             productDao.deleteAllProducts()
         }
     }
 }
+

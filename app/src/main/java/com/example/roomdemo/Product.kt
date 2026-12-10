@@ -6,19 +6,17 @@ import androidx.room.PrimaryKey
 
 @Entity(tableName = "products")
 class Product {
-    val quantity: Int = 0
-
     @PrimaryKey(autoGenerate = true)
     var id: Int = 0
 
     @ColumnInfo(name = "productName")
     var productName: String = ""
-    var quentity: Int = 0
+    var quantity: Int = 0
 
     constructor()
 
-    constructor(productName: String, quentity: Int) {
+    constructor(productName: String, quantity: Int) {
         this.productName = productName
-        this.quentity = quentity
+        this.quantity = quantity
     }
 }
